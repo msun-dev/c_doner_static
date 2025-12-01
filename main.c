@@ -36,7 +36,6 @@ main (int argc, char *argv[])
   #endif
 
   FILE *fp, *ofp;
-  char *line[LINE_SIZE];
 
   fp = fopen(file_location, remove_line ? "r+" : "r");
   if (fp == NULL) {
@@ -57,6 +56,14 @@ main (int argc, char *argv[])
       // if remove
         // remove line from original file
   //}
+
+  char *line = NULL;
+  size_t linelen = 0;
+  ssize_t b = 0;
+
+  while ((b = getline(&line, &linelen, fp)) != -1) {
+    printf("%s", line);
+  }
 
   fclose(fp);
   fclose(ofp);
@@ -84,7 +91,7 @@ argparse(int argc, char *argv[]) {
 //    `# DONE:` for python, etc.
 //  -r : Removes comment line if specified.
 //  -o FILE_NAME : Name of the output file. File is saved as plaintext. Creates
-//  file with current date if no name specified. //TODO: Redirects to stdout if
+//  file with current date if no name specified. //SGSTN: Redirects to stdout if
 //  not specified.
 
   if (argc == 1) {
