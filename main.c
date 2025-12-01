@@ -16,6 +16,7 @@
 
 #define DEBUG
 
+ssize_t processLine(char *line);
 void argparse(int argc, char *argv[]);
 void printHelp();
 
@@ -62,13 +63,18 @@ main (int argc, char *argv[])
   ssize_t b = 0;
 
   while ((b = getline(&line, &linelen, fp)) != -1) {
-    printf("%s", line);
+    if (processLine(&line) != -1);
   }
 
   fclose(fp);
   fclose(ofp);
 
   exit(0);
+}
+
+ssize_t
+processLine(char *line) {
+  // Get comment, push into a line
 }
 
 void
