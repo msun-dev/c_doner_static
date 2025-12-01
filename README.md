@@ -1,5 +1,5 @@
 NAME
-    **Doner(WIP)** - an application that collects all comments with the ***
+        **Doner(WIP)** - a Linux application that collects all comments with the ***
     specified and compiles them into one file.
 
 DESCTIPTION
@@ -28,6 +28,9 @@ EXAMPLES
 EXIT STATUS
     If any error is encountered this apllication prints a help message
     and returns 1.
+
+BUILDING
+    Aha!
 
 CONTRIBUTING
     Oh. Please!
