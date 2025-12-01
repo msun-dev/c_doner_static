@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <string.h>
 #include <errno.h>
 #include <argp.h>
 
@@ -16,7 +17,7 @@ void printHelp();
 
 char comment_string[COMMENT_SIZE];
 char file_location[PATH_MAX];
-char new_file_name[FILE_NAME_SIZE]
+char new_file_name[FILE_NAME_SIZE];
 bool remove_line = false;
 
 int
@@ -53,12 +54,12 @@ main (int argc, char *argv[])
   }
 
   // TODO: Replace getline with custom one?
-  while (getline(line, ###, fp) > 0) {
+  //while (getline(line, ###, fp) > 0) {
     // if comment in line
       // append line without a comment to an ofp
       // if remove
         // remove line from original file
-  }
+  //}
 
   fclose(fp);
   fclose(ofp);
@@ -81,25 +82,30 @@ argparse(int argc, char *argv[]) {
   }
 
   int c;
-  while (--argc > 0 && (*++argv)[0] == '-') {
-    while ((c = *++argv[0]))
-      switch (c) {
+  while ((c = getopt(argc, argv, "c:o:r")) != -1)
+    switch (c) {
         case 'c':
-          printf("Got c argument.\n");
+          strncpy(comment_string, optarg, sizeof(comment_string));
           break;
         case 'r':
-          printf("Got r argument.\n");
-          remove_line = true;
+          remove_line = 1;
           break;
         case 'o':
-          printf("Got o argument.\n");
+          strncpy(new_file_name, optarg, sizeof(new_file_name));
           break;
+        case '?':
+          if (optopt == 'c')
+            fprintf (stderr, "Option -%c requires an argument.\n", optopt);
+          else if (isprint (optopt))
+            fprintf (stderr, "Unknown option `-%c'.\n", optopt);
+          else
+            fprintf (stderr, "Unknown option character `\\x%x'.\n", optopt);
         default:
-          printf("Illegal argument: %c,\n", c);
-          exit(1);
-          break;
-      }
-  }
+          printHelp();
+    }
+
+  printf("Comment_opt: %s, Remove_flag: %d, Newfile_opt: %s\n",
+         comment_string, remove_line, new_file_name);
 }
 
 
