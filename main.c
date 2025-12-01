@@ -9,7 +9,7 @@
 #endif
 #define COMMENT_SIZE 10
 #define LINE_SIZE 1024
-#define FILE_NAME_SIZE 1024 // TODO: Replace
+#define FILE_NAME_SIZE 255
 
 void argparse(int argc, char *argv[]);
 void printHelp();
