@@ -28,19 +28,6 @@ bool remove_line = false;
 int
 main (int argc, char *argv[])
 {
-  // arguments:
-  //  -c COMMENT_STRING : Comment string to lookup. Since this tool is language
-  //    agnostic you should include this argument this way: `// DONE:` for C/C++,
-  //    `# DONE:` for python, etc.
-  //  -r : Removes comment line if specified.
-  //  -o FILE_NAME : Name of the output file. File is saved as plaintext. Creates
-  //  file with current date if no name specified. //TODO: Redirects to stdout if
-  //  not specified.
-
-  // REQ -c CMNT_STR NULL
-  // NRQ -r (BOOL)   false
-  // NRQ -o FILE_NME NULL
-
   argparse(argc, argv);
 
   #ifdef DEBUG
@@ -57,7 +44,6 @@ main (int argc, char *argv[])
     exit(errno);
   }
 
-  // TODO: if n_f_n == NULL -> file_name.done
   ofp = fopen(new_file_name, "a");
   if (ofp == NULL) {
     fprintf(stderr, "Error: can't create/open output file.\n");
@@ -92,6 +78,15 @@ printHelp() {
 
 void
 argparse(int argc, char *argv[]) {
+// arguments:
+//  -c COMMENT_STRING : Comment string to lookup. Since this tool is language
+//    agnostic you should include this argument this way: `// DONE:` for C/C++,
+//    `# DONE:` for python, etc.
+//  -r : Removes comment line if specified.
+//  -o FILE_NAME : Name of the output file. File is saved as plaintext. Creates
+//  file with current date if no name specified. //TODO: Redirects to stdout if
+//  not specified.
+
   if (argc == 1) {
     printHelp();
     exit(1);
