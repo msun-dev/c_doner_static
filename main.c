@@ -2,13 +2,14 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <errno.h>
+#include <argp.h>
 
 #ifndef PATH_MAX
   #define PATH_MAX 4096
 #endif
 #define COMMENT_SIZE 10
 #define LINE_SIZE 1024
-#define FILE_NAME_SIZE 9999 // TODO: Replace
+#define FILE_NAME_SIZE 1024 // TODO: Replace
 
 void argparse(int argc, char *argv[]);
 void printHelp();
