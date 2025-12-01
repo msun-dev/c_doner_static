@@ -72,6 +72,8 @@ printHelp() {
   // TODO: Finish
   printf("Doner\n");
   printf("Usage:");
+
+  exit(1);
 }
 
 void
