@@ -87,7 +87,7 @@ argparse(int argc, char *argv[]) {
   }
 
   int c;
-  while ((c = getopt(argc, argv, "c:o::r")) != -1)
+  while ((c = getopt(argc, argv, ":c:o:r")) != -1)
     switch (c) {
         case 'c':
           strncpy(comment_string, optarg, sizeof(comment_string));
@@ -99,12 +99,9 @@ argparse(int argc, char *argv[]) {
           strncpy(new_file_name, optarg, sizeof(new_file_name));
           break;
         case '?':
-          if (optopt == 'c')
-            fprintf (stderr, "Option -%c requires an argument.\n", optopt);
-          else if (isprint (optopt))
-            fprintf (stderr, "Unknown option `-%c'.\n", optopt);
-          else
-            fprintf (stderr, "Unknown option character `\\x%x'.\n", optopt);
+            fprintf(stderr, "Unknown option '-%c'.\n", optopt);
+        case ':':
+            fprintf(stderr, "Missing argument for '-%c'\n", optopt);
         default:
           printHelp();
     }
