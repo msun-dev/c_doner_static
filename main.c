@@ -11,6 +11,7 @@
 #define COMMENT_SIZE 10
 #define LINE_SIZE 1024
 #define FILE_NAME_SIZE 1024 // TODO: Replace
+#define DEBUG
 
 void argparse(int argc, char *argv[]);
 void printHelp();
@@ -39,6 +40,11 @@ main (int argc, char *argv[])
   char *line[LINE_SIZE];
 
   argparse(argc, argv);
+
+  #ifdef DEBUG
+  printf("Comment_opt: %s, Remove_flag: %d, Newfile_opt: %s\n",
+         comment_string, remove_line, new_file_name);
+  #endif
 
   fp = fopen(file_location, remove_line ? "r+" : "r");
   if (fp == NULL) {
@@ -105,9 +111,6 @@ argparse(int argc, char *argv[]) {
         default:
           printHelp();
     }
-
-  printf("Comment_opt: %s, Remove_flag: %d, Newfile_opt: %s\n",
-         comment_string, remove_line, new_file_name);
 }
 
 
