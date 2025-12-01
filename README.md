@@ -15,3 +15,4 @@ CONTRIBUTING
 
 Hey, look, i'm a manpage!
 belelelelelelele~
+Double dash options???? EW!
