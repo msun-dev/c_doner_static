@@ -71,7 +71,10 @@ void
 printHelp() {
   // TODO: Finish
   printf("Doner\n");
-  printf("Usage:");
+  printf("Usage:\n");
+  printf("\t-c [COMMENT_STRING] - required: string that defines a comment.\n");
+  printf("\t-r - optional: remove comment lines.\n");
+  printf("\t-o [OUTOUT_NAME] - optional: output filename.\n");
 
   exit(1);
 }
@@ -84,7 +87,7 @@ argparse(int argc, char *argv[]) {
   }
 
   int c;
-  while ((c = getopt(argc, argv, "c:o:r")) != -1)
+  while ((c = getopt(argc, argv, "c:o::r")) != -1)
     switch (c) {
         case 'c':
           strncpy(comment_string, optarg, sizeof(comment_string));
