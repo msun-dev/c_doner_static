@@ -11,14 +11,18 @@
 #define COMMENT_SIZE 10
 #define LINE_SIZE 1024
 #define FILE_NAME_SIZE 1024 // TODO: Replace
+
+#define DEFAULT_OUT_NAME "doner.out"
+
 #define DEBUG
 
 void argparse(int argc, char *argv[]);
 void printHelp();
 
-char comment_string[COMMENT_SIZE];
+// TODO: Remove undascores!
 char file_location[PATH_MAX];
-char new_file_name[FILE_NAME_SIZE];
+char comment_string[COMMENT_SIZE];
+char new_file_name[FILE_NAME_SIZE] = DEFAULT_OUT_NAME;
 bool remove_line = false;
 
 int
@@ -29,22 +33,23 @@ main (int argc, char *argv[])
   //    agnostic you should include this argument this way: `// DONE:` for C/C++,
   //    `# DONE:` for python, etc.
   //  -r : Removes comment line if specified.
-  //  -o FILE_NAME : Name of the output file. File is saved as plaintext. Doesn't
-  //    create file if not specified.
+  //  -o FILE_NAME : Name of the output file. File is saved as plaintext. Creates
+  //  file with current date if no name specified. //TODO: Redirects to stdout if
+  //  not specified.
 
   // REQ -c CMNT_STR NULL
   // NRQ -r (BOOL)   false
   // NRQ -o FILE_NME NULL
 
-  FILE *fp, *ofp;
-  char *line[LINE_SIZE];
-
   argparse(argc, argv);
 
   #ifdef DEBUG
-  printf("Comment_opt: %s, Remove_flag: %d, Newfile_opt: %s\n",
-         comment_string, remove_line, new_file_name);
+  printf("FileLoc: %s, Comment_opt: %s, Remove_flag: %d, Newfile_opt: %s\n",
+         file_location, comment_string, remove_line, new_file_name);
   #endif
+
+  FILE *fp, *ofp;
+  char *line[LINE_SIZE];
 
   fp = fopen(file_location, remove_line ? "r+" : "r");
   if (fp == NULL) {
@@ -102,6 +107,7 @@ argparse(int argc, char *argv[]) {
           remove_line = 1;
           break;
         case 'o':
+          bzero(new_file_name, sizeof(new_file_name));
           strncpy(new_file_name, optarg, sizeof(new_file_name));
           break;
         case '?':
@@ -111,6 +117,8 @@ argparse(int argc, char *argv[]) {
         default:
           printHelp();
     }
+
+    //TODO: Set file location to open
 }
 
 
