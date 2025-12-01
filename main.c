@@ -118,7 +118,9 @@ argparse(int argc, char *argv[]) {
           printHelp();
     }
 
-    //TODO: Set file location to open
+  if (optind < argc) {
+    strncpy(file_location, argv[optind], sizeof(file_location));
+  }
 }
 
 
