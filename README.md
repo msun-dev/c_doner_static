@@ -1,25 +1,41 @@
 NAME
-        **Doner(WIP)** - a Linux application that collects all comments with the ***
-    specified and compiles them into one file.
+    **Doner(WIP)** - a Linux application that collects all comments with the 
+    *** specified and compiles them into one file.
 
 DESCTIPTION
     Doner reads a file and if a comment string provided in -c option encountered
     grabs a line from the end of the -c string untill the escape character (\n)
     met. That line is compiled in the doner.out file or other if the name is
-    specified in the -o parameter. Also, optionally, user can remove comment lines
-    collected from the original files by providing -r flag.
+    specified in the -o parameter. Also, optionally, user can remove comment
+    lines collected from the original files by providing -r flag.
+
+WHY THO
+    Learning C, sir. Also for fun and giggles.
 
 OPTIONS
-    -c (Comment string sequence)
-    -o (Output file)
-    -r (Remove line)
+    -c (Comment string sequence) - Comment sequence that will be searched for.
+    -o (Output file) - Name of the output file
+    -r (Remove line) - Flag that removes comments specified by -c option.
+    [filenames separated by whitespace] - If more than one file specified parses
+        them and combines them into one file like this:
+        ```
+        file_a:
+            Done this.
+            Done that.
+        file_b:
+            Bla-bla this.
+            Bla-bla that.
+        ```
+
+        Don't want that filename if you parse only one file?:
+        `tail -n +2 doner.out > doner.tmp && mv doner.tmp doner.out`
 
 EXAMPLES
     part of source file:
     ```python
-    import opencv #DONE: Added a library            <- this comment will be processed
+    import opencv #DONE: Added a library            <- will be processed
     ...
-    #DONE: A testFunction that does a foo thing.    <- this one will to.
+    #DONE: A testFunction that does a foo thing.    <- this one will too.
     # Also I ate 100 cookies in one seat.           <- this one is not.
     def testFunction() -> void:
         print("This is a test function.")
