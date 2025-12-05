@@ -6,26 +6,33 @@
 #include <argp.h>
 
 #ifndef PATH_MAX
-  #define PATH_MAX 4096
+  #define PATH_MAX 4096 // TODO: Other systems?
 #endif
 #define COMMENT_SIZE 10
 #define LINE_SIZE 1024
-#define FILE_NAME_SIZE 255
+#define FILENAME_SIZE 255
+#define RETURN_SYM '\n' // TODO: Change to NEWLINE_SYM
 
 #define DEFAULT_OUT_NAME "doner.out"
 
 #define DEBUG
 
-ssize_t processLine(char *line);
+// TODO: ? rename
+enum line_state {
+  LINE_OUT = 0,
+  LINE_IN  = 1,
+};
+
 void argparse(int argc, char *argv[]);
 void printHelp();
 
 // TODO: Remove undascores!
 char file_location[PATH_MAX];
 char comment_string[COMMENT_SIZE];
-char new_file_name[FILE_NAME_SIZE] = DEFAULT_OUT_NAME;
+char new_file_name[FILENAME_SIZE] = DEFAULT_OUT_NAME;
 bool remove_line = false;
 
+// TODO: Error handling
 int
 main (int argc, char *argv[])
 {
@@ -44,37 +51,66 @@ main (int argc, char *argv[])
     exit(errno);
   }
 
+  // TODO: Move elsewhere since it creates the file even if everything fails
+  // TODO: Check if file exists (access()). If true - name = doner(n+1).out
   ofp = fopen(new_file_name, "a");
   if (ofp == NULL) {
     fprintf(stderr, "Error: can't create/open output file.\n");
     exit(errno);
   }
 
-  // TODO: Replace getline with custom one?
-  //while (getline(line, ###, fp) > 0) {
-    // if comment in line
-      // append line without a comment to an ofp
-      // if remove
-        // remove line from original file
-  //}
+  // TODO: Get profiler and debug the shit that you puked out
+  // TODO: Fix case 6, Use gdb
+  char ch;
+  int line_state = LINE_OUT;
 
-  char *line = NULL;
-  size_t linelen = 0;
-  ssize_t b = 0;
-
-  while ((b = getline(&line, &linelen, fp)) != -1) {
-    if (processLine(&line) != -1);
+  while ((ch = fgetc(fp)) != EOF)
+  {
+    switch (line_state)
+    {
+      case LINE_OUT:;
+        bool found = true;
+        for (int i = 0; i < strlen(comment_string); i++)
+        {
+          if ((ch = fgetc(fp)) == comment_string[i])
+          {
+            printf("%c", comment_string[i]);
+          }
+          else
+          {
+            ungetc(ch, fp);
+            found = false;
+            break;
+          }
+        }
+        if (found == true) {
+          line_state = LINE_IN;
+          printf("\033[1;33m(!)\033[0m");
+        }
+        break;
+      case LINE_IN:
+        if (ch == RETURN_SYM) {
+          line_state = LINE_OUT;
+          printf("\033[1;31m(!)\033[0m");
+        }
+        break;
+    }
+    printf("%c", ch);
   }
+
+  //printf("Done: lc-%d, oc-%d\n", lc, oc);
+    //*new line
+    //look for comment string
+    //if found
+      //collect until newline { }
+      //create out file if not exists
+      //flush
+    //
 
   fclose(fp);
   fclose(ofp);
 
   exit(0);
-}
-
-ssize_t
-processLine(char *line) {
-  // Get comment, push into a line
 }
 
 void
@@ -129,6 +165,9 @@ argparse(int argc, char *argv[]) {
   if (optind < argc) {
     strncpy(file_location, argv[optind], sizeof(file_location));
   }
+
+  // TODO: Argcheck
+  //if -c is 0 -> YO! WHERE IS THE COMMENT?
 }
 
 
