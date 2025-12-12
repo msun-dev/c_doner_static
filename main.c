@@ -15,7 +15,8 @@
 
 #define DEFAULT_OUT_NAME "doner.out"
 
-enum e_linestate {
+enum e_linestate
+{
   LINE_OUT = 0,
   LINE_IN  = 1,
 };
@@ -38,7 +39,8 @@ main (int argc, char *argv[])
   FILE *fp, *ofp;
 
   fp = fopen(g_filelocation, g_removeline ? "r+" : "r");
-  if (fp == NULL) {
+  if (fp == NULL)
+  {
     fprintf(stderr, "Error: can't open file.\n");
     exit(errno);
   }
@@ -46,7 +48,8 @@ main (int argc, char *argv[])
   // TODO: Move elsewhere since it creates the file even if everything fails
   // TODO: Check if file exists (access()). If true - name = doner(n+1).out
   ofp = fopen(g_outfilename, "a");
-  if (ofp == NULL) {
+  if (ofp == NULL)
+  {
     fprintf(stderr, "Error: can't create/open output file.\n");
     exit(errno);
   }
@@ -78,9 +81,11 @@ main (int argc, char *argv[])
         }
         break;
       case LINE_IN:
-        if (ch == NEWLINE_SYM) {
+        if (ch == NEWLINE_SYM)
+        {
           linestate = LINE_OUT;
-          if (linebufi > 0) {
+          if (linebufi > 0)
+          {
             linebuf[linebufi] = NEWLINE_SYM;
             linebufi++;
             flushline(linebuf, &linebufi, ofp);
@@ -88,7 +93,8 @@ main (int argc, char *argv[])
           break;
         }
 
-        if (linebufi >= LINE_SIZE) {
+        if (linebufi >= LINE_SIZE)
+        {
           // TODO: Throw warning
           linebuf[LINE_SIZE - 1] = '\n';
           flushline(linebuf, &linebufi, ofp);
@@ -122,7 +128,8 @@ flushline(char *l, int *i, FILE *f)
 }
 
 void
-printHelp() {
+printHelp()
+{
   // TODO: Finish
   printf("Doner\n");
   printf("Usage:\n");
@@ -134,7 +141,8 @@ printHelp() {
 }
 
 void
-argparse(int argc, char *argv[]) {
+argparse(int argc, char *argv[])
+{
 // arguments:
 //  -c COMMENT_STRING : Comment string to lookup. Since this tool is language
 //    agnostic you should include this argument this way: `// DONE:` for C/C++,
@@ -144,7 +152,8 @@ argparse(int argc, char *argv[]) {
 //  file with current date if no name specified. //SGSTN: Redirects to stdout if
 //  not specified.
 
-  if (argc == 1) {
+  if (argc == 1)
+  {
     printHelp();
     exit(1);
   }
@@ -152,7 +161,8 @@ argparse(int argc, char *argv[]) {
   int c;
 
   while ((c = getopt(argc, argv, ":c:o:r")) != -1)
-    switch (c) {
+    switch (c)
+    {
         case 'c':
           strncpy(g_commentstring, optarg, sizeof(g_commentstring));
           break;
@@ -171,14 +181,14 @@ argparse(int argc, char *argv[]) {
           printHelp();
     }
 
-  if (strlen(g_commentstring) < 0) {
+  if (strlen(g_commentstring) < 0)
+  {
     //Throw error
     exit(1);
   }
 
-  if (optind < argc) {
+  if (optind < argc)
+  {
     strncpy(g_filelocation, argv[optind], sizeof(g_filelocation));
   }
 }
-
-
