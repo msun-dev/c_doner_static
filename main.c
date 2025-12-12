@@ -11,14 +11,11 @@
 #define COMMENT_SIZE 10
 #define LINE_SIZE 1024
 #define FILENAME_SIZE 255
-#define RETURN_SYM '\n' // TODO: Change to NEWLINE_SYM
+#define NEWLINE_SYM '\n'
 
 #define DEFAULT_OUT_NAME "doner.out"
 
-#define DEBUG
-
-// TODO: ? rename
-enum line_state {
+enum e_linestate {
   LINE_OUT = 0,
   LINE_IN  = 1,
 };
@@ -26,11 +23,10 @@ enum line_state {
 void argparse(int argc, char *argv[]);
 void printHelp();
 
-// TODO: Add prefix to names
-char file_location[PATH_MAX];
-char comment_string[COMMENT_SIZE];
-char new_file_name[FILENAME_SIZE] = DEFAULT_OUT_NAME;
-bool remove_line = false;
+char g_filelocation[PATH_MAX];
+char g_commentstring[COMMENT_SIZE];
+char g_outfilename[FILENAME_SIZE] = DEFAULT_OUT_NAME;
+bool g_removeline = false;
 
 // TODO: Error handling
 int
@@ -38,16 +34,9 @@ main (int argc, char *argv[])
 {
   argparse(argc, argv);
 
-  // TODO:if c arg is 0 length (?)
-
-  #ifdef DEBUG
-  printf("FileLoc: %s, Comment_opt: %s, Remove_flag: %d, Newfile_opt: %s\n",
-         file_location, comment_string, remove_line, new_file_name);
-  #endif
-
   FILE *fp, *ofp;
 
-  fp = fopen(file_location, remove_line ? "r+" : "r");
+  fp = fopen(g_filelocation, g_removeline ? "r+" : "r");
   if (fp == NULL) {
     fprintf(stderr, "Error: can't open file.\n");
     exit(errno);
@@ -55,28 +44,28 @@ main (int argc, char *argv[])
 
   // TODO: Move elsewhere since it creates the file even if everything fails
   // TODO: Check if file exists (access()). If true - name = doner(n+1).out
-  ofp = fopen(new_file_name, "a");
+  ofp = fopen(g_outfilename, "a");
   if (ofp == NULL) {
     fprintf(stderr, "Error: can't create/open output file.\n");
     exit(errno);
   }
 
   char ch;
-  int line_state = LINE_OUT;
+  int linestate = LINE_OUT;
   int ch_c_i = 0;
   char linebuf[1024];
 
   while ((ch = fgetc(fp)) != EOF)
   {
-    switch (line_state)
+    switch (linestate)
     {
       case LINE_OUT:
-        if (ch == comment_string[ch_c_i])
+        if (ch == g_commentstring[ch_c_i])
         {
           ch_c_i++;
-          if (ch_c_i == strlen(comment_string))
+          if (ch_c_i == strlen(g_commentstring))
           {
-            line_state = LINE_IN;
+            linestate = LINE_IN;
             ch_c_i = 0;
             break;
           }
@@ -87,13 +76,12 @@ main (int argc, char *argv[])
         }
         break;
       case LINE_IN:
-        if (ch == RETURN_SYM) {
-          line_state = LINE_OUT;
+        if (ch == NEWLINE_SYM) {
+          linestate = LINE_OUT;
+          //flush linebuf
           break;
         }
-        //collect until newline
-        //create out file if not exists
-        //flush
+        strcat(linebuf, ch);
         break;
       default:
         exit(1);
@@ -139,14 +127,14 @@ argparse(int argc, char *argv[]) {
   while ((c = getopt(argc, argv, ":c:o:r")) != -1)
     switch (c) {
         case 'c':
-          strncpy(comment_string, optarg, sizeof(comment_string));
+          strncpy(g_commentstring, optarg, sizeof(comment_string));
           break;
         case 'r':
-          remove_line = 1;
+          g_removeline = 1;
           break;
         case 'o':
-          bzero(new_file_name, sizeof(new_file_name));
-          strncpy(new_file_name, optarg, sizeof(new_file_name));
+          bzero(g_outfilename, sizeof(new_file_name));
+          strncpy(g_outfilename, optarg, sizeof(new_file_name));
           break;
         case '?':
             fprintf(stderr, "Unknown option '-%c'.\n", optopt);
@@ -156,12 +144,14 @@ argparse(int argc, char *argv[]) {
           printHelp();
     }
 
-  if (optind < argc) {
-    strncpy(file_location, argv[optind], sizeof(file_location));
+  if (strlen(c) < 0) {
+    //Throw error
+    exit(1);
   }
 
-  // TODO: Argcheck
-  //if -c is 0 -> YO! WHERE IS THE COMMENT?
+  if (optind < argc) {
+    strncpy(g_filelocation, argv[optind], sizeof(file_location));
+  }
 }
 
 
