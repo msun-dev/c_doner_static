@@ -122,7 +122,7 @@ main (int argc, char *argv[])
 void
 flushname(char *n, FILE *f)
 {
-  fprintf(f, "%s\n", n);
+  fprintf(f, "%s:\n", n);
 }
 
 void
