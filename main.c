@@ -15,6 +15,8 @@
 
 // TODO: Line removal from src
 // TODO: Multiple file handle
+// TODO: Can't get #5
+// TODO: Error handling
 
 enum e_linestate
 {
@@ -32,7 +34,6 @@ char g_commentstring[COMMENT_SIZE];
 char g_outfilename[FILENAME_SIZE] = DEFAULT_OUT_NAME;
 bool g_removeline = false;
 
-// TODO: Error handling
 int
 main (int argc, char *argv[])
 {
@@ -80,6 +81,7 @@ main (int argc, char *argv[])
         }
         else
         {
+          //check if its a first symbol (#5)
           ch_c_i = 0;
         }
         break;
@@ -98,7 +100,7 @@ main (int argc, char *argv[])
 
         if (linebufi >= LINE_SIZE)
         {
-          // TODO: Throw warning
+          //throw warning
           linebuf[LINE_SIZE - 1] = '\n';
           flushline(linebuf, &linebufi, ofp);
           break;
@@ -136,11 +138,10 @@ flushline(char *l, int *i, FILE *f)
 void
 printHelp()
 {
-  // TODO: Finish
   printf("Doner\n");
   printf("Usage:\n");
   printf("\t-c [COMMENT_STRING] - required: string that defines a comment.\n");
-  printf("\t-r - optional: remove comment lines.\n");
+  printf("\t-r - optional: remove comment lines from original file.\n");
   printf("\t-o [OUTOUT_NAME] - optional: output filename.\n");
 
   exit(1);
@@ -189,7 +190,7 @@ argparse(int argc, char *argv[])
 
   if (strlen(g_commentstring) < 0)
   {
-    //Throw error
+    //throw error
     exit(1);
   }
 
