@@ -26,7 +26,7 @@ enum line_state {
 void argparse(int argc, char *argv[]);
 void printHelp();
 
-// TODO: Remove undascores!
+// TODO: Add prefix to names
 char file_location[PATH_MAX];
 char comment_string[COMMENT_SIZE];
 char new_file_name[FILENAME_SIZE] = DEFAULT_OUT_NAME;
@@ -37,6 +37,8 @@ int
 main (int argc, char *argv[])
 {
   argparse(argc, argv);
+
+  // TODO:if c arg is 0 length (?)
 
   #ifdef DEBUG
   printf("FileLoc: %s, Comment_opt: %s, Remove_flag: %d, Newfile_opt: %s\n",
@@ -59,53 +61,45 @@ main (int argc, char *argv[])
     exit(errno);
   }
 
-  // TODO: Get profiler and debug the shit that you puked out
-  // TODO: Fix case 6, Use gdb
   char ch;
   int line_state = LINE_OUT;
+  int ch_c_i = 0;
+  char linebuf[1024];
 
   while ((ch = fgetc(fp)) != EOF)
   {
     switch (line_state)
     {
-      case LINE_OUT:;
-        bool found = true;
-        for (int i = 0; i < strlen(comment_string); i++)
+      case LINE_OUT:
+        if (ch == comment_string[ch_c_i])
         {
-          if ((ch = fgetc(fp)) == comment_string[i])
+          ch_c_i++;
+          if (ch_c_i == strlen(comment_string))
           {
-            printf("%c", comment_string[i]);
-          }
-          else
-          {
-            ungetc(ch, fp);
-            found = false;
+            line_state = LINE_IN;
+            ch_c_i = 0;
             break;
           }
         }
-        if (found == true) {
-          line_state = LINE_IN;
-          printf("\033[1;33m(!)\033[0m");
+        else
+        {
+          ch_c_i = 0;
         }
         break;
       case LINE_IN:
         if (ch == RETURN_SYM) {
           line_state = LINE_OUT;
-          printf("\033[1;31m(!)\033[0m");
+          break;
         }
+        //collect until newline
+        //create out file if not exists
+        //flush
+        break;
+      default:
+        exit(1);
         break;
     }
-    printf("%c", ch);
   }
-
-  //printf("Done: lc-%d, oc-%d\n", lc, oc);
-    //*new line
-    //look for comment string
-    //if found
-      //collect until newline { }
-      //create out file if not exists
-      //flush
-    //
 
   fclose(fp);
   fclose(ofp);
