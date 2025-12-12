@@ -81,8 +81,14 @@ main (int argc, char *argv[])
         }
         else
         {
-          //check if its a first symbol (#5)
-          ch_c_i = 0;
+          if (ch == g_commentstring[0])
+          {
+            ch_c_i = 1;
+          }
+          else
+          {
+            ch_c_i = 0;
+          }
         }
         break;
       case LINE_IN:
