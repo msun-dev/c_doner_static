@@ -22,6 +22,7 @@ enum e_linestate {
 
 void argparse(int argc, char *argv[]);
 void printHelp();
+void flushline(char *linebuf, int *linebufi, FILE *ofp);
 
 char g_filelocation[PATH_MAX];
 char g_commentstring[COMMENT_SIZE];
@@ -53,7 +54,8 @@ main (int argc, char *argv[])
   char ch;
   int linestate = LINE_OUT;
   int ch_c_i = 0;
-  char linebuf[1024];
+  char linebuf[LINE_SIZE] = {0};
+  int linebufi = 0;
 
   while ((ch = fgetc(fp)) != EOF)
   {
@@ -78,10 +80,23 @@ main (int argc, char *argv[])
       case LINE_IN:
         if (ch == NEWLINE_SYM) {
           linestate = LINE_OUT;
-          //flush linebuf
+          if (linebufi > 0) {
+            linebuf[linebufi] = NEWLINE_SYM;
+            linebufi++;
+            flushline(linebuf, &linebufi, ofp);
+          }
           break;
         }
-        strcat(linebuf, ch);
+
+        if (linebufi >= LINE_SIZE) {
+          // TODO: Throw warning
+          linebuf[LINE_SIZE - 1] = '\n';
+          flushline(linebuf, &linebufi, ofp);
+          break;
+        }
+
+        linebuf[linebufi] = ch;
+        linebufi++;
         break;
       default:
         exit(1);
@@ -93,6 +108,17 @@ main (int argc, char *argv[])
   fclose(ofp);
 
   exit(0);
+}
+
+void
+flushline(char *l, int *i, FILE *f)
+{
+  if (fwrite(l, sizeof(char), *i, f) <= 0) // TODO: Replace with fwrite
+  {
+    fprintf(stderr, "Error while flushing line\n");
+  }
+  *i = 0;
+  memset(l, 0, LINE_SIZE);
 }
 
 void
@@ -124,17 +150,18 @@ argparse(int argc, char *argv[]) {
   }
 
   int c;
+
   while ((c = getopt(argc, argv, ":c:o:r")) != -1)
     switch (c) {
         case 'c':
-          strncpy(g_commentstring, optarg, sizeof(comment_string));
+          strncpy(g_commentstring, optarg, sizeof(g_commentstring));
           break;
         case 'r':
           g_removeline = 1;
           break;
         case 'o':
-          bzero(g_outfilename, sizeof(new_file_name));
-          strncpy(g_outfilename, optarg, sizeof(new_file_name));
+          bzero(g_outfilename, sizeof(FILENAME_SIZE));
+          strncpy(g_outfilename, optarg, sizeof(FILENAME_SIZE));
           break;
         case '?':
             fprintf(stderr, "Unknown option '-%c'.\n", optopt);
@@ -144,13 +171,13 @@ argparse(int argc, char *argv[]) {
           printHelp();
     }
 
-  if (strlen(c) < 0) {
+  if (strlen(g_commentstring) < 0) {
     //Throw error
     exit(1);
   }
 
   if (optind < argc) {
-    strncpy(g_filelocation, argv[optind], sizeof(file_location));
+    strncpy(g_filelocation, argv[optind], sizeof(g_filelocation));
   }
 }
 
