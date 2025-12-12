@@ -13,6 +13,9 @@
 
 #define DEFAULT_OUT_NAME "doner.out"
 
+// TODO: Line removal from src
+// TODO: Multiple file handle
+
 enum e_linestate
 {
   LINE_OUT = 0,
@@ -21,6 +24,7 @@ enum e_linestate
 
 void argparse(int argc, char *argv[]);
 void printHelp();
+void flushname(char *filename, FILE *ofp);
 void flushline(char *linebuf, int *linebufi, FILE *ofp);
 
 char g_filelocation[PATH_MAX];
@@ -36,21 +40,22 @@ main (int argc, char *argv[])
 
   FILE *fp, *ofp;
 
-  fp = fopen(g_filelocation, g_removeline ? "r+" : "r");
+  // TODO: When line removal implemented - replace with ? "r+" : "r"
+  fp = fopen(g_filelocation, "r");
   if (fp == NULL)
   {
     fprintf(stderr, "Error: can't open file.\n");
     exit(errno);
   }
 
-  // TODO: Move elsewhere since it creates the file even if everything fails
   // TODO: Check if file exists (access()). If true - name = doner(n+1).out
-  ofp = fopen(g_outfilename, "a");
+  ofp = fopen(g_outfilename, "w");
   if (ofp == NULL)
   {
     fprintf(stderr, "Error: can't create/open output file.\n");
     exit(errno);
   }
+  flushname(g_filelocation, ofp);
 
   char ch;
   int linestate = LINE_OUT;
@@ -115,12 +120,15 @@ main (int argc, char *argv[])
 }
 
 void
+flushname(char *n, FILE *f)
+{
+  fprintf(f, "%s\n", n);
+}
+
+void
 flushline(char *l, int *i, FILE *f)
 {
-  if (fwrite(l, sizeof(char), *i, f) <= 0) // TODO: Replace with fwrite
-  {
-    fprintf(stderr, "Error while flushing line\n");
-  }
+  fprintf(f, "\t%s", l);
   *i = 0;
   memset(l, 0, LINE_SIZE);
 }
