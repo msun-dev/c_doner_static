@@ -5,9 +5,7 @@
 #include <errno.h>
 #include <argp.h>
 
-#ifndef PATH_MAX
-  #define PATH_MAX 4096 // TODO: Other systems?
-#endif
+#define PATH_MAX 4096 // TODO: Other systems?
 #define COMMENT_SIZE 10
 #define LINE_SIZE 1024
 #define FILENAME_SIZE 255
