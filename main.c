@@ -10,13 +10,13 @@
 #define LINE_SIZE 1024
 #define FILENAME_SIZE 255
 #define NEWLINE_SYM '\n'
-
 #define DEFAULT_OUT_NAME "doner.out"
 
 // TODO: Line removal from src
 // TODO: Multiple file handle
-// TODO: Can't get #5
 // TODO: Error handling
+// TODO: Remake flushname thingy?
+// TODO: Recursive flag for folders
 
 enum e_linestate
 {
@@ -25,7 +25,8 @@ enum e_linestate
 };
 
 void argparse(int argc, char *argv[]);
-void printHelp();
+void printhelp();
+int parsefile(char *fileloc);
 void flushname(char *filename, FILE *ofp);
 void flushline(char *linebuf, int *linebufi, FILE *ofp);
 
@@ -49,6 +50,23 @@ main (int argc, char *argv[])
     exit(errno);
   }
 
+  if (g_removeline)
+  {
+    // TODO: if (fileloc + .tmp + \0) exceeds PATH_MAX -> throw an error
+    FILE *tfp;
+    char tempname[PATH_MAX];
+
+    strcpy(g_filelocation, tempname);
+    strcat(tempname, ".tmp\0");
+
+    tfp = fopen(tempname, "w");
+    if (tfp == NULL)
+    {
+      fprintf(stderr, "Error: can't create temp file.\n");
+      exit(errno);
+    }
+  }
+
   // TODO: Check if file exists (access()). If true - name = doner(n+1).out
   ofp = fopen(g_outfilename, "w");
   if (ofp == NULL)
@@ -60,7 +78,8 @@ main (int argc, char *argv[])
 
   char ch;
   int linestate = LINE_OUT;
-  int ch_c_i = 0;
+  int ch_commentstr_i = 0;
+  int linec = 0; // TODO: Implement
   char linebuf[LINE_SIZE] = {0};
   int linebufi = 0;
 
@@ -69,13 +88,13 @@ main (int argc, char *argv[])
     switch (linestate)
     {
       case LINE_OUT:
-        if (ch == g_commentstring[ch_c_i])
+        if (ch == g_commentstring[ch_commentstr_i])
         {
-          ch_c_i++;
-          if (ch_c_i == strlen(g_commentstring))
+          ch_commentstr_i++;
+          if (ch_commentstr_i == strlen(g_commentstring))
           {
             linestate = LINE_IN;
-            ch_c_i = 0;
+            ch_commentstr_i = 0;
             break;
           }
         }
@@ -83,11 +102,11 @@ main (int argc, char *argv[])
         {
           if (ch == g_commentstring[0])
           {
-            ch_c_i = 1;
+            ch_commentstr_i = 1;
           }
           else
           {
-            ch_c_i = 0;
+            ch_commentstr_i = 0;
           }
         }
         break;
@@ -106,7 +125,7 @@ main (int argc, char *argv[])
 
         if (linebufi >= LINE_SIZE)
         {
-          //throw warning
+          // TODO: Throw warning about stripped line.
           linebuf[LINE_SIZE - 1] = '\n';
           flushline(linebuf, &linebufi, ofp);
           break;
@@ -125,20 +144,6 @@ main (int argc, char *argv[])
   fclose(ofp);
 
   exit(0);
-}
-
-void
-flushname(char *n, FILE *f)
-{
-  fprintf(f, "%s:\n", n);
-}
-
-void
-flushline(char *l, int *i, FILE *f)
-{
-  fprintf(f, "\t%s", l);
-  *i = 0;
-  memset(l, 0, LINE_SIZE);
 }
 
 void
@@ -204,4 +209,24 @@ argparse(int argc, char *argv[])
   {
     strncpy(g_filelocation, argv[optind], sizeof(g_filelocation));
   }
+}
+
+int
+parsefile(char *fileloc)
+{
+  return 0;
+}
+
+void
+flushname(char *n, FILE *f)
+{
+  fprintf(f, "%s:\n", n);
+}
+
+void
+flushline(char *l, int *i, FILE *f)
+{
+  fprintf(f, "\t%s", l);
+  *i = 0;
+  memset(l, 0, LINE_SIZE);
 }
