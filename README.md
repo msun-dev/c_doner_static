@@ -1,8 +1,10 @@
 NAME
+
     **Doner(WIP)** - a Linux application that collects all comments with the 
     *** specified and compiles them into one file.
 
 DESCTIPTION
+
     Doner reads a file and if a comment string provided in -c option encountered
     grabs a line from the end of the -c string untill the escape character (\n)
     met. That line is compiled in the doner.out file or other if the name is
@@ -16,9 +18,11 @@ DESCTIPTION
     on my app!
 
 WHY THO
+
     Learning C, sir. Also for fun and giggles.
 
 OPTIONS
+
     -c (Comment string sequence) - Comment sequence that will be searched for.
     -o (Output file) - Name of the output file
     -r (Remove line) - *Not Implemented* Flag that removes comments specified 
@@ -38,6 +42,7 @@ OPTIONS
         `tail -n +2 doner.out > doner.tmp && mv doner.tmp doner.out`
 
 EXAMPLES
+
     part of source file:
     ```python
     import opencv #DONE: Added a library            <- will be processed
@@ -51,13 +56,16 @@ EXAMPLES
     or run `./test.sh` and see what happens!
 
 EXIT STATUS
+
     If any error is encountered this apllication prints a help message
     and returns 1.
 
 BUILDING
+
     Only on Linux. See `build.sh` for build command
 
 CONTRIBUTING
+
     Oh. Please!
 
 Hey, look, i'm a manpage!
